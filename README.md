@@ -11,7 +11,8 @@
 ```bash
 cd hw2
 export ZEN_ARCHIVE=/Users/f.frontov/Downloads/zen_dataset.tar.gz
-export ZEN_MAX_USERS=200
+export ZEN_MAX_USERS=1000
+export ZEN_I2I_K=30
 jupyter notebook experiments.ipynb
 ```
 
@@ -21,7 +22,7 @@ jupyter notebook experiments.ipynb
 PYTHONPATH=. python -m models.cli_smoke "$ZEN_ARCHIVE" --users 20 --neighbors 10
 ```
 
-`ZEN_MAX_USERS` задаёт воспроизводимую подвыборку по исходному порядку пользователей. Для полного запуска его можно увеличить после проверки ресурсов.
+`ZEN_MAX_USERS` задаёт воспроизводимую подвыборку по исходному порядку пользователей. Конфигурация 1000 пользователей и 30 соседей занимает около 10 минут на текущем компьютере.
 
 ## Состав решения
 
@@ -31,3 +32,9 @@ PYTHONPATH=. python -m models.cli_smoke "$ZEN_ARCHIVE" --users 20 --neighbors 10
 - `hw2/DATA.md` — описание источника, формата и правил воспроизводимой выборки.
 
 Датасет, кеши и веса моделей исключены из Git.
+
+Расширенный smoke-тест без запуска Jupyter:
+
+```bash
+PYTHONPATH=. python -m hw2.models.cli_smoke "$ZEN_ARCHIVE" --users 1000 --neighbors 30
+```
