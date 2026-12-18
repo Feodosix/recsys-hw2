@@ -1,0 +1,7 @@
+hw2/data/
+hw2/models_artifacts/
+hw2/outputs/
+.venv/
+__pycache__/
+*.py[cod]
+*.ipynb_checkpoints
