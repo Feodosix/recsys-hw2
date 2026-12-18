@@ -207,6 +207,35 @@ def recommend_for_user(
     return [items[int(i)] for i in order]
 
 
+def recommend_by_relevance(
+    ratings: Mapping[str, int],
+    i2i: Mapping[str, Sequence[Mapping[str, float | str]]],
+    k: int = 10,
+) -> list[str]:
+    """Aggregate user candidates and order them by the relevance score."""
+    history = set(positive_history(ratings))
+    best: dict[str, dict[str, float | str]] = {}
+    for anchor in history:
+        for pair in i2i.get(anchor, []):
+            item_id = str(pair["item_id"])
+            if item_id in history:
+                continue
+            score = float(pair.get("relevance", pair.get("similarity", 0.0)))
+            if item_id not in best or score > float(best[item_id].get("relevance", best[item_id].get("similarity", 0.0))):
+                best[item_id] = dict(pair)
+    return [item for item, _ in sorted(best.items(), key=lambda x: -float(x[1].get("relevance", x[1].get("similarity", 0.0))))[:k]]
+
+
+def recommend_by_popularity(
+    ratings: Mapping[str, int],
+    popularity: Mapping[str, int],
+    k: int = 10,
+) -> list[str]:
+    """Global popularity baseline, excluding objects already liked by the user."""
+    history = set(positive_history(ratings))
+    return [item for item, _ in sorted(popularity.items(), key=lambda x: (-int(x[1]), str(x[0]))) if item not in history][:k]
+
+
 def recall_at_k(recommendations: Sequence[str], targets: Iterable[str], k: int = 10) -> float:
     target_set = set(targets)
     if not target_set:

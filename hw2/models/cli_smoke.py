@@ -24,7 +24,8 @@ def main() -> None:
     raw_i2i = index.build_i2i(k=args.neighbors)
     rel = fit_relevance_model(raw_i2i, meta, counts)
     filtered = filter_i2i(raw_i2i, meta, rel, counts)
-    attractiveness = fit_attractiveness_model(train, filtered, counts)
+    history = {u.user_id: split_train_history(u.train)[0] for u in users}
+    attractiveness = fit_attractiveness_model(history, filtered, counts)
     vals = []
     for user in users:
         recs = recommend_for_user(user.train, filtered, counts, attractiveness, k=10)
