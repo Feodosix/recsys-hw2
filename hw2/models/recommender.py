@@ -5,6 +5,7 @@ import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Dict, Iterable, Mapping, Sequence
 
 import numpy as np
@@ -18,8 +19,9 @@ from .data import ItemMeta, positive_history
 _TOKEN_RE = re.compile(r"[\w-]+", flags=re.UNICODE)
 
 
-def _tokens(text: str) -> set[str]:
-    return set(_TOKEN_RE.findall(text.lower()))
+@lru_cache(maxsize=200_000)
+def _tokens(text: str) -> frozenset[str]:
+    return frozenset(_TOKEN_RE.findall(text.lower()))
 
 
 @dataclass
