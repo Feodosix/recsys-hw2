@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .data import load_item_counts, load_item_meta, load_user_ratings, positive_history, split_train_history
+from .data import load_item_meta, load_user_ratings, split_train_history
 from .recommender import ItemKNNIndex, filter_i2i, fit_attractiveness_model, fit_relevance_model, ndcg_at_k, recall_at_k, recommend_for_user
 
 
@@ -17,8 +17,13 @@ def main() -> None:
 
     users = load_user_ratings(args.archive, max_users=args.users)
     train = {u.user_id: u.train for u in users}
-    item_ids = set().union(*(set(u.train) | set(u.test) for u in users))
-    counts = load_item_counts(args.archive)
+    # Candidate construction sees train only; test ratings are reserved for metrics.
+    item_ids = set().union(*(set(u.train) for u in users))
+    counts = {}
+    for user in users:
+        for item, rating in user.train.items():
+            if int(rating) == 1:
+                counts[item] = counts.get(item, 0) + 1
     meta = load_item_meta(args.archive, item_ids=item_ids)
     index = ItemKNNIndex.fit(meta)
     raw_i2i = index.build_i2i(k=args.neighbors)
